@@ -24,19 +24,66 @@ const config = {
         mono: ["JetBrains Mono", "Consolas", "monospace"],
       },
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        // Custom CarKeep Brand Colors - Override Shadcn defaults
         primary: {
+          50: "#f0f9ff",
+          100: "#e0f2fe",
+          500: "#0ea5e9", // Main brand blue
+          600: "#0284c7",
+          700: "#0369a1",
+          900: "#0c4a6e",
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
+          50: "#f1f5f9",
+          100: "#e2e8f0",
+          500: "#64748b", // Steel gray - masculine and neutral
+          600: "#475569",
+          700: "#334155",
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
         },
+        accent: {
+          50: "#ecfef5",
+          100: "#d1fae5",
+          500: "#059669", // Deep emerald - masculine success color
+          600: "#047857",
+          700: "#065f46",
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        danger: {
+          50: "#fef2f2",
+          100: "#fee2e2",
+          500: "#dc2626", // Deep red - better accessibility and more serious
+          600: "#b91c1c",
+          700: "#991b1b",
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        // Automotive Inspired Neutrals
+        steel: {
+          50: "#f8fafc",
+          100: "#f1f5f9",
+          200: "#e2e8f0",
+          300: "#cbd5e1",
+          400: "#94a3b8",
+          500: "#64748b", // Main gray
+          600: "#475569",
+          700: "#334155",
+          800: "#1e293b", // Dark backgrounds
+          900: "#0f172a", // Darkest
+        },
+        // Engine/Motor inspired colors
+        chrome: {
+          50: "#f9fafb",
+          100: "#f3f4f6",
+          500: "#9ca3af",
+          700: "#374151",
+          800: "#1f2937",
+        },
+        // Shadcn compatibility layer
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
@@ -44,10 +91,6 @@ const config = {
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -57,7 +100,12 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // CarKeep-specific colors
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        // CarKeep-specific colors for backward compatibility
         success: {
           DEFAULT: "hsl(var(--success))",
           foreground: "hsl(var(--success-foreground))",
@@ -65,14 +113,6 @@ const config = {
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
-        },
-        // Automotive themed semantic colors
-        automotive: {
-          "deep-blue": "#0F172A",
-          charcoal: "#1E293B",
-          "steel-blue": "#475569",
-          silver: "#94A3B8",
-          chrome: "#CBD5E1",
         },
       },
       borderRadius: {
