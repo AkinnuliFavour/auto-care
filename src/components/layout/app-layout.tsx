@@ -13,10 +13,12 @@ interface AppLayoutProps {
 
 export function AppLayout({ children, className }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const { theme } = useTheme();
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
   const closeSidebar = () => setSidebarOpen(false);
+  const handleSidebarCollapse = () => setSidebarCollapsed((c) => !c);
 
   const isDark = theme === "dark";
   const bgColor = isDark ? "#0f172a" : "#ffffff";
@@ -35,12 +37,18 @@ export function AppLayout({ children, className }: AppLayoutProps) {
 
       <div className="flex">
         {/* Sidebar */}
-        <Sidebar open={sidebarOpen} onClose={closeSidebar} />
+        <Sidebar
+          open={sidebarOpen}
+          onClose={closeSidebar}
+          collapsed={sidebarCollapsed}
+          onCollapseToggle={handleSidebarCollapse}
+        />
 
         {/* Main content */}
         <main
           className={cn(
-            "flex-1 min-h-[calc(100vh-4rem)] md:ml-0 transition-all duration-300 ease-in-out",
+            "flex-1 min-h-[calc(100vh-4rem)] transition-all duration-300 ease-in-out",
+            sidebarCollapsed ? "md:ml-20" : "md:ml-72",
             className
           )}
           style={{

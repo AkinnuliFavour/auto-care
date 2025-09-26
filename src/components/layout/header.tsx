@@ -55,7 +55,7 @@ export function Header({ onMenuClick, className }: HeaderProps) {
             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-md">
               <span className="text-white font-bold text-sm">CK</span>
             </div>
-            <span className="hidden sm:inline-block font-bold text-xl text-steel-900 dark:text-steel-100">
+            <span className="hidden sm:inline-block md:hidden font-bold text-xl text-steel-900 dark:text-steel-100">
               CarKeep
             </span>
           </Link>
