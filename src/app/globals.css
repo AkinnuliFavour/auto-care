@@ -1,122 +1,412 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* CarKeep Automotive Theme - Masculine & Accessible Colors */
+  --background: 255 255 255; /* Pure white - clean and modern */
+  --foreground: 15 23 42; /* steel-900 - Dark text */
+
+  --card: 255 255 255; /* Pure white cards */
+  --card-foreground: 30 41 59; /* steel-800 - Dark card text */
+
+  --popover: 255 255 255;
+  --popover-foreground: 15 23 42;
+
+  --primary: 14 165 233; /* Sky blue - trustworthy and modern */
+  --primary-foreground: 255 255 255; /* White text on primary */
+
+  --secondary: 248 250 252; /* steel-50 - Very light gray backgrounds */
+  --secondary-foreground: 51 65 85; /* steel-700 - Dark text */
+
+  --muted: 248 250 252; /* steel-50 - Very light gray */
+  --muted-foreground: 100 116 139; /* steel-500 */
+
+  --accent: 5 150 105; /* Deep emerald - masculine success color */
+  --accent-foreground: 255 255 255;
+
+  --success: 5 150 105; /* Deep emerald green - professional success */
+  --success-foreground: 255 255 255;
+
+  --warning: 217 119 6; /* Deep amber/orange - masculine warning color */
+  --warning-foreground: 255 255 255;
+
+  --destructive: 220 38 38; /* Deep red - serious and accessible */
+  --destructive-foreground: 255 255 255;
+
+  --border: 226 232 240; /* steel-200 - Subtle borders */
+  --input: 248 250 252; /* steel-50 - Light input backgrounds */
+  --ring: 14 165 233; /* Primary blue for focus rings */
+
+  --radius: 0.5rem;
+}
+
+/* Force override any cached styles - Better light mode colors */
+html {
+  background-color: #ffffff !important; /* Ensure HTML root is white */
+}
+
+body {
+  background-color: #ffffff !important; /* Pure white - clean and modern */
+  color: #0f172a !important; /* steel-900 */
+}
+
+.dark html {
+  background-color: #0f172a !important; /* steel-900 */
+}
+
+.dark body {
+  background-color: #0f172a !important; /* steel-900 */
+  color: #f8fafc !important; /* steel-50 */
+}
+
+/* Ensure main background is correct */
+main {
+  background-color: #ffffff !important; /* Pure white for main content */
+}
+
+.dark main {
+  background-color: #0f172a !important; /* steel-900 */
+}
+
+/* CarKeep specific utility classes */
+.bg-automotive {
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #f8fafc 100%
+  ); /* White to very light steel */
+}
+
+.dark .bg-automotive {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.text-automotive {
+  color: #0f172a;
+}
+
+.dark .text-automotive {
+  color: #f1f5f9;
+}
+
+/* Override any yellow/amber colors that might be cached */
+.bg-yellow-400,
+.bg-yellow-500,
+.bg-amber-400,
+.bg-amber-500,
+[class*="bg-yellow"],
+[class*="bg-amber"] {
+  background-color: #d97706 !important; /* Deep orange instead */
+}
+
+.text-yellow-400,
+.text-yellow-500,
+.text-amber-400,
+.text-amber-500,
+[class*="text-yellow"],
+[class*="text-amber"] {
+  color: #d97706 !important; /* Deep orange instead */
+}
+
+/* Ensure warning colors are deep orange, not yellow */
+.bg-warning {
+  background-color: #d97706 !important; /* Deep orange */
+}
+
+.text-warning {
+  color: #d97706 !important; /* Deep orange */
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Dark mode - Industrial automotive theme */
+  --background: 15 23 42; /* steel-900 - Dark industrial background */
+  --foreground: 248 250 252; /* steel-50 - Light text */
+
+  --card: 30 41 59; /* steel-800 - Dark cards */
+  --card-foreground: 241 245 249; /* steel-100 - Light card text */
+
+  --popover: 30 41 59;
+  --popover-foreground: 248 250 252;
+
+  --primary: 14 165 233; /* Same sky blue - consistent branding */
+  --primary-foreground: 15 23 42; /* Dark text on primary */
+
+  --secondary: 30 41 59; /* steel-800 - Dark backgrounds */
+  --secondary-foreground: 241 245 249; /* steel-100 - Light text */
+
+  --muted: 30 41 59; /* steel-800 */
+  --muted-foreground: 148 163 184; /* steel-400 */
+
+  --accent: 5 150 105; /* Same deep emerald */
+  --accent-foreground: 255 255 255;
+
+  --success: 5 150 105; /* Deep emerald - consistent across themes */
+  --success-foreground: 255 255 255;
+
+  --warning: 217 119 6; /* Deep amber - consistent warning color */
+  --warning-foreground: 255 255 255;
+
+  --destructive: 220 38 38; /* Deep red - serious tone */
+  --destructive-foreground: 248 250 252;
+
+  --border: 51 65 85; /* steel-700 - Darker borders */
+  --input: 51 65 85; /* steel-700 */
+  --ring: 14 165 233; /* Primary blue */
+}
+
+.dark {
+  /* CarKeep Custom Dark Theme - Industrial/Automotive Dashboard */
+  --background: 15 23 42; /* steel-900 - Deep dark like car interior */
+  --foreground: 248 250 252; /* steel-50 - Clean light text */
+
+  /* Dark cards with steel metallic feel */
+  --card: 30 41 59; /* steel-700 - Dashboard panel color */
+  --card-foreground: 248 250 252;
+
+  /* Dark popovers */
+  --popover: 30 41 59;
+  --popover-foreground: 248 250 252;
+
+  /* Brighter primary for dark mode - like dashboard lights */
+  --primary: 56 189 248; /* Lighter blue #38bdf8 for dark visibility */
+  --primary-foreground: 15 23 42;
+
+  /* Brighter secondary for dark mode */
+  --secondary: 34 197 94; /* Lighter green #22c55e */
+  --secondary-foreground: 15 23 42;
+
+  /* Dark muted tones */
+  --muted: 51 65 85; /* steel-600 */
+  --muted-foreground: 148 163 184; /* steel-400 */
+
+  /* Brighter accent for dark mode */
+  --accent: 251 191 36; /* Lighter amber #fbbf24 */
+  --accent-foreground: 15 23 42;
+
+  /* Brighter destructive for dark mode */
+  --destructive: 248 113 113; /* Lighter red #f87171 */
+  --destructive-foreground: 15 23 42;
+
+  /* Dark borders and inputs */
+  --border: 51 65 85; /* steel-600 */
+  --input: 51 65 85;
+  --ring: 56 189 248; /* Matches primary */
+
+  /* Dark theme semantic colors */
+  --success: 34 197 94; /* Brighter green for dark */
+  --success-foreground: 15 23 42;
+
+  --warning: 251 191 36; /* Brighter amber for dark */
+  --warning-foreground: 15 23 42;
+
+  /* Dark theme chart colors */
+  --chart-1: 56 189 248;
+  --chart-2: 34 197 94;
+  --chart-3: 251 191 36;
+  --chart-4: 167 139 250;
+  --chart-5: 34 211 238;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  html {
+    scroll-behavior: smooth;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+  }
+
+  /* CarKeep Typography Scale */
+  .text-display {
+    @apply text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight;
+  }
+
+  .text-heading {
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight;
+  }
+
+  .text-subheading {
+    @apply text-xl md:text-2xl font-semibold tracking-tight;
+  }
+
+  .text-body {
+    @apply text-sm md:text-base leading-relaxed;
+  }
+
+  .text-caption {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .text-technical {
+    @apply font-mono text-sm tracking-wide;
+  }
+
+  /* CarKeep Status Colors */
+  .status-success {
+    @apply bg-success/10 text-success-foreground border-success/20;
+  }
+
+  .status-warning {
+    @apply bg-warning/10 text-warning-foreground border-warning/20;
+  }
+
+  .status-error {
+    @apply bg-destructive/10 text-destructive-foreground border-destructive/20;
+  }
+
+  .status-info {
+    @apply bg-primary/10 text-primary-foreground border-primary/20;
+  }
+
+  /* CarKeep Component Styles */
+  .card-hover {
+    @apply transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 hover:border-primary/20;
+  }
+
+  .glass-effect {
+    @apply backdrop-blur-sm bg-white/80 dark:bg-black/20 border border-white/20;
+  }
+
+  .automotive-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--primary)) 50%,
+      hsl(var(--accent)) 100%
+    );
+  }
+
+  .maintenance-badge {
+    @apply px-2 py-1 text-xs font-medium rounded-full border;
+  }
+
+  .maintenance-overdue {
+    @apply maintenance-badge bg-destructive/10 text-destructive border-destructive/20;
+  }
+
+  .maintenance-due-soon {
+    @apply maintenance-badge bg-warning/10 text-warning-foreground border-warning/20;
+  }
+
+  .maintenance-upcoming {
+    @apply maintenance-badge bg-primary/10 text-primary border-primary/20;
+  }
+
+  .maintenance-completed {
+    @apply maintenance-badge bg-success/10 text-success-foreground border-success/20;
+  }
+
+  /* Loading animations */
+  .skeleton {
+    @apply animate-pulse bg-muted rounded;
+  }
+
+  .loading-dots::after {
+    content: "";
+    animation: loading-dots 1.4s infinite;
+  }
+
+  @keyframes loading-dots {
+    0%,
+    20% {
+      content: "";
+    }
+    40% {
+      content: ".";
+    }
+    60% {
+      content: "..";
+    }
+    80%,
+    100% {
+      content: "...";
+    }
+  }
+
+  /* Focus states for accessibility */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+
+  /* Smooth page transitions */
+  .page-transition {
+    @apply animate-fade-in;
+  }
+
+  /* Mobile-specific styles */
+  @media (max-width: 768px) {
+    .mobile-touch {
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+
+  /* Print styles */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .print-break {
+      page-break-after: always;
+    }
+  }
+}
+
+/* Custom CarKeep utility classes */
+@layer utilities {
+  .bg-gradient-automotive {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  }
+
+  .bg-gradient-steel {
+    background: linear-gradient(135deg, #64748b 0%, #334155 100%);
+  }
+
+  .bg-gradient-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+
+  .bg-gradient-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  }
+
+  .bg-gradient-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  }
+
+  .text-gradient-brand {
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-automotive {
+    background: linear-gradient(135deg, #0ea5e9, #0369a1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .border-gradient-automotive {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(white, white) padding-box,
+      linear-gradient(135deg, #0ea5e9, #0369a1) border-box;
+  }
+
+  .shadow-automotive {
+    box-shadow:
+      0 10px 25px -3px rgba(14, 165, 233, 0.1),
+      0 4px 6px -2px rgba(14, 165, 233, 0.05);
+  }
+
+  .shadow-steel {
+    box-shadow:
+      0 10px 25px -3px rgba(51, 65, 85, 0.1),
+      0 4px 6px -2px rgba(51, 65, 85, 0.05);
   }
 }
