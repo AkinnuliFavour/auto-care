@@ -91,7 +91,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <Card className="border-border/50">
+        <Card>
           <CardHeader className="space-y-1">
             <CardTitle className="text-xl">Sign in</CardTitle>
             <CardDescription>

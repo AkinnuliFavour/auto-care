@@ -122,7 +122,7 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <Card className="border-border/50">
+        <Card>
           <CardHeader className="space-y-1">
             <CardTitle className="text-xl">Sign up</CardTitle>
             <CardDescription>

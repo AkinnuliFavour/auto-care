@@ -1,10 +1,11 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
 const Separator = React.forwardRef<
   React.ElementRef<"div">,
   React.ComponentPropsWithoutRef<"div"> & {
-    orientation?: "horizontal" | "vertical"
+    orientation?: "horizontal" | "vertical";
+    decorative?: boolean;
   }
 >(
   (
@@ -16,14 +17,14 @@ const Separator = React.forwardRef<
       role={decorative ? "none" : "separator"}
       aria-orientation={orientation}
       className={cn(
-        "shrink-0 bg-border",
+        "shrink-0 bg-slate-600/50 dark:bg-slate-300/20",
         orientation === "horizontal" ? "h-[1px] w-full" : "h-full w-[1px]",
         className
       )}
       {...props}
     />
   )
-)
-Separator.displayName = "Separator"
+);
+Separator.displayName = "Separator";
 
-export { Separator }
+export { Separator };

@@ -72,8 +72,8 @@
   --popover: 255 255 255;
   --popover-foreground: 15 23 42;
 
-  --primary: 14 165 233; /* Sky blue - trustworthy and modern */
-  --primary-foreground: 255 255 255; /* White text on primary */
+  --primary: 217 32.6 17.5; /* Deep blue - better contrast and readability */
+  --primary-foreground: 255 255 255; /* White text on primary backgrounds */
 
   --secondary: 248 250 252; /* steel-50 - Very light gray backgrounds */
   --secondary-foreground: 51 65 85; /* steel-700 - Dark text */
@@ -266,8 +266,8 @@ select:focus {
   --popover: 30 41 59;
   --popover-foreground: 248 250 252;
 
-  --primary: 14 165 233; /* Same sky blue - consistent branding */
-  --primary-foreground: 15 23 42; /* Dark text on primary */
+  --primary: 30 64 175; /* Same deep blue - consistent branding */
+  --primary-foreground: 255 255 255; /* White text on primary backgrounds */
 
   --secondary: 30 41 59; /* steel-800 - Dark backgrounds */
   --secondary-foreground: 241 245 249; /* steel-100 - Light text */
@@ -306,8 +306,8 @@ select:focus {
   --popover-foreground: 248 250 252;
 
   /* Brighter primary for dark mode - like dashboard lights */
-  --primary: 56 189 248; /* Lighter blue #38bdf8 for dark visibility */
-  --primary-foreground: 15 23 42;
+  --primary: 59 130 246; /* Blue-500 for better dark visibility */
+  --primary-foreground: 255 255 255; /* White text on primary backgrounds */
 
   /* Brighter secondary for dark mode */
   --secondary: 34 197 94; /* Lighter green #22c55e */
@@ -497,7 +497,11 @@ select:focus {
 /* Custom CarKeep utility classes */
 @layer utilities {
   .bg-gradient-automotive {
-    background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+    background: linear-gradient(
+      135deg,
+      #1e40af 0%,
+      #1e3a8a 100%
+    ); /* Deep blue gradient */
   }
 
   .bg-gradient-steel {
@@ -517,14 +521,24 @@ select:focus {
   }
 
   .text-gradient-brand {
-    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    background: linear-gradient(
+      135deg,
+      #1e40af,
+      #10b981
+    ); /* Deep blue to emerald */
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .text-gradient-automotive {
-    background: linear-gradient(135deg, #0ea5e9, #0369a1);
+    background: linear-gradient(
+      135deg,
+      #1e40af,
+      #1e3a8a
+    ); /* Deep blue gradient */
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
@@ -532,13 +546,13 @@ select:focus {
     border: 1px solid transparent;
     background:
       linear-gradient(white, white) padding-box,
-      linear-gradient(135deg, #0ea5e9, #0369a1) border-box;
+      linear-gradient(135deg, #1e40af, #1e3a8a) border-box; /* Deep blue gradient */
   }
 
   .shadow-automotive {
     box-shadow:
-      0 10px 25px -3px rgba(14, 165, 233, 0.1),
-      0 4px 6px -2px rgba(14, 165, 233, 0.05);
+      0 10px 25px -3px rgba(30, 64, 175, 0.1),
+      0 4px 6px -2px rgba(30, 64, 175, 0.05);
   }
 
   .shadow-steel {
