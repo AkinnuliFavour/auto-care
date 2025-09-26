@@ -48,18 +48,20 @@ export default function ForgotPasswordPage() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4 py-12 transition-colors">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center space-x-2 mb-6">
-              <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
+              <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center shadow-md">
                 <span className="text-primary-foreground font-bold">CK</span>
               </div>
-              <span className="font-bold text-2xl">CarKeep</span>
+              <span className="font-bold text-2xl text-gray-900 dark:text-gray-100">
+                CarKeep
+              </span>
             </Link>
           </div>
 
-          <Card className="border-border/50">
+          <div className="rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6">
             <CardHeader className="text-center">
               <div className="h-12 w-12 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="h-6 w-6 text-success" />
@@ -71,7 +73,7 @@ export default function ForgotPasswordPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="text-center text-sm text-muted-foreground space-y-2">
+              <div className="text-center text-sm text-gray-600 dark:text-gray-400 space-y-2">
                 <p>
                   Didn&apos;t receive the email? Check your spam folder or{" "}
                   <button
@@ -92,30 +94,34 @@ export default function ForgotPasswordPage() {
                 </Button>
               </div>
             </CardContent>
-          </Card>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4 py-12 transition-colors">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center space-x-2 mb-6">
-            <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
+            <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center shadow-md">
               <span className="text-primary-foreground font-bold">CK</span>
             </div>
-            <span className="font-bold text-2xl">CarKeep</span>
+            <span className="font-bold text-2xl text-gray-900 dark:text-gray-100">
+              CarKeep
+            </span>
           </Link>
-          <h1 className="text-2xl font-bold">Reset your password</h1>
-          <p className="text-muted-foreground mt-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            Reset your password
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">
             Enter your email address and we&apos;ll send you a reset link
           </p>
         </div>
 
-        <Card className="border-border/50">
+        <div className="rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6">
           <CardHeader className="space-y-1">
             <CardTitle className="text-xl">Forgot password</CardTitle>
             <CardDescription>
@@ -134,7 +140,7 @@ export default function ForgotPasswordPage() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-600 dark:text-gray-400" />
                   <Input
                     id="email"
                     type="email"
@@ -166,9 +172,9 @@ export default function ForgotPasswordPage() {
               </Link>
             </div>
           </CardContent>
-        </Card>
+        </div>
 
-        <div className="text-center text-xs text-muted-foreground mt-6">
+        <div className="text-center text-xs text-gray-600 dark:text-gray-400 mt-6">
           Remember your password?{" "}
           <Link href="/login" className="text-primary hover:underline">
             Sign in instead

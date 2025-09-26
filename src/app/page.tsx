@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import {
   ArrowRight,
   Car,
@@ -42,6 +43,7 @@ export default function LandingPage() {
           </Link>
 
           <div className="flex items-center gap-4">
+            <ThemeToggle />
             <Link
               href="/login"
               className="text-sm font-medium hover:text-primary transition-colors"
