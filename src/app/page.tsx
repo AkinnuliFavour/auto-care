@@ -24,7 +24,7 @@ export default function LandingPage() {
       className="min-h-screen bg-white dark:bg-steel-900"
       style={{
         backgroundColor: "#ffffff",
-        color: "#0f172a",
+        // color: "#0f172a",
       }}
     >
       {/* Navigation */}
@@ -103,8 +103,8 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card className="card-hover border-border/50">
               <CardHeader>
-                <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                  <Car className="h-6 w-6 text-primary" />
+                <div className="h-12 w-12 rounded-lg bg-success/10 flex items-center justify-center mb-4">
+                  <Car className="h-6 w-6" />
                 </div>
                 <CardTitle className="text-xl">Vehicle Management</CardTitle>
                 <CardDescription>
@@ -116,8 +116,8 @@ export default function LandingPage() {
 
             <Card className="card-hover border-border/50">
               <CardHeader>
-                <div className="h-12 w-12 rounded-lg bg-warning/10 flex items-center justify-center mb-4">
-                  <Clock className="h-6 w-6 text-warning" />
+                <div className="h-12 w-12 rounded-lg bg-success/10 flex items-center justify-center mb-4">
+                  <Clock className="h-6 w-6" />
                 </div>
                 <CardTitle className="text-xl">Smart Reminders</CardTitle>
                 <CardDescription>
@@ -130,7 +130,7 @@ export default function LandingPage() {
             <Card className="card-hover border-border/50">
               <CardHeader>
                 <div className="h-12 w-12 rounded-lg bg-success/10 flex items-center justify-center mb-4">
-                  <TrendingUp className="h-6 w-6 text-success" />
+                  <TrendingUp className="h-6 w-6 trending-success" />
                 </div>
                 <CardTitle className="text-xl">Cost Analytics</CardTitle>
                 <CardDescription>
@@ -220,7 +220,7 @@ export default function LandingPage() {
             </h2>
             <div className="flex items-center justify-center gap-1 mb-4">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} className="h-5 w-5 fill-warning text-warning" />
+                <Star key={i} className="h-5 w-5 fill-primary text-primary" />
               ))}
               <span className="ml-2 text-sm text-steel-600 dark:text-steel-400">
                 4.9/5 from 2,000+ users
@@ -328,19 +328,19 @@ export default function LandingPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4" />
                   <span className="text-sm">Up to 3 vehicles</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4" />
                   <span className="text-sm">Basic reminders</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4" />
                   <span className="text-sm">Service history</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4" />
                   <span className="text-sm">Mobile app</span>
                 </div>
                 <Button className="w-full mt-6" variant="outline" asChild>
@@ -367,23 +367,23 @@ export default function LandingPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Unlimited vehicles</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Advanced analytics</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Custom reminders</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Document storage</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Priority support</span>
                 </div>
                 <Button className="w-full mt-6" asChild>
@@ -405,23 +405,23 @@ export default function LandingPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Everything in Pro</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Team collaboration</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Advanced reports</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">API access</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
+                  <CheckCircle className="h-4 w-4 trending-success" />
                   <span className="text-sm">Dedicated support</span>
                 </div>
                 <Button className="w-full mt-6" variant="outline" asChild>

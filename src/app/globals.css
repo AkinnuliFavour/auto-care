@@ -6,13 +6,13 @@
   /* CarKeep Automotive Theme - Masculine & Accessible Colors */
 }
 
-/* Ensure warning colors are steel-based, not yellow */
+/* Ensure warning colors are red-based, not yellow */
 .bg-warning {
-  background-color: #d97706 !important; /* Deep orange */
+  background-color: #ef4444 !important; /* Red-500 */
 }
 
 .text-warning {
-  color: #d97706 !important; /* Deep orange */
+  color: #ef4444 !important; /* Red-500 */
 }
 
 /* Completely eliminate any yellow/amber colors from the entire application */
@@ -73,7 +73,7 @@
   --popover-foreground: 15 23 42;
 
   --primary: 217 32.6 17.5; /* Deep blue - better contrast and readability */
-  --primary-foreground: 255 255 255; /* White text on primary backgrounds */
+  --primary-foreground: 30 41 59; /* White text on primary backgrounds */
 
   --secondary: 248 250 252; /* steel-50 - Very light gray backgrounds */
   --secondary-foreground: 51 65 85; /* steel-700 - Dark text */
@@ -87,13 +87,13 @@
   --success: 5 150 105; /* Deep emerald green - professional success */
   --success-foreground: 255 255 255;
 
-  --warning: 217 119 6; /* Deep amber/orange - masculine warning color */
+  --warning: 239 68 68; /* Red-500 - modern warning color that matches steel palette */
   --warning-foreground: 255 255 255;
 
   --destructive: 220 38 38; /* Deep red - serious and accessible */
   --destructive-foreground: 255 255 255;
 
-  --border: 226 232 240; /* steel-200 - Subtle borders */
+  --border: 30 41 59; /* steel-200 - Subtle borders */
   --input: 255 255 255; /* Pure white - Never yellow */
   --ring: 59 130 246; /* Blue-500 for focus rings - Never yellow */
 
@@ -246,13 +246,13 @@ select:focus {
   color: #94a3b8 !important; /* steel-400 - lighter gray for dark mode */
 }
 
-/* Ensure warning colors are deep orange, not yellow */
+/* Ensure warning colors are red-based, not yellow */
 .bg-warning {
-  background-color: #d97706 !important; /* Deep orange */
+  background-color: #ef4444 !important; /* Red-500 */
 }
 
 .text-warning {
-  color: #d97706 !important; /* Deep orange */
+  color: #ef4444 !important; /* Red-500 */
 }
 
 .dark {
@@ -281,7 +281,7 @@ select:focus {
   --success: 5 150 105; /* Deep emerald - consistent across themes */
   --success-foreground: 255 255 255;
 
-  --warning: 217 119 6; /* Deep amber - consistent warning color */
+  --warning: 239 68 68; /* Red-500 - consistent modern warning */
   --warning-foreground: 255 255 255;
 
   --destructive: 220 38 38; /* Deep red - serious tone */
@@ -299,7 +299,7 @@ select:focus {
 
   /* Dark cards with steel metallic feel */
   --card: 30 41 59; /* steel-700 - Dashboard panel color */
-  --card-foreground: 248 250 252;
+  --card-foreground: 30 41 59;
 
   /* Dark popovers */
   --popover: 30 41 59;
@@ -307,7 +307,7 @@ select:focus {
 
   /* Brighter primary for dark mode - like dashboard lights */
   --primary: 59 130 246; /* Blue-500 for better dark visibility */
-  --primary-foreground: 255 255 255; /* White text on primary backgrounds */
+  --primary-foreground: 187 49 15; /* White text on primary backgrounds */
 
   /* Brighter secondary for dark mode */
   --secondary: 34 197 94; /* Lighter green #22c55e */
@@ -334,7 +334,7 @@ select:focus {
   --success: 34 197 94; /* Brighter green for dark */
   --success-foreground: 15 23 42;
 
-  --warning: 251 191 36; /* Brighter amber for dark */
+  --warning: 248 113 113; /* Red-400 - softer warning for dark mode */
   --warning-foreground: 15 23 42;
 
   /* Dark theme chart colors */
@@ -513,7 +513,11 @@ select:focus {
   }
 
   .bg-gradient-warning {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    background: linear-gradient(
+      135deg,
+      #ef4444 0%,
+      #dc2626 100%
+    ); /* Red gradient */
   }
 
   .bg-gradient-danger {
