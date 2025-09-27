@@ -209,7 +209,7 @@ export default function AddVehiclePage() {
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/vehicles">
+          <Link href="/dashboard/vehicles">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
@@ -502,7 +502,7 @@ export default function AddVehiclePage() {
         {/* Submit Buttons */}
         <div className="flex justify-end gap-4 mt-8">
           <Button type="button" variant="outline" asChild>
-            <Link href="/vehicles">Cancel</Link>
+            <Link href="/dashboard/vehicles">Cancel</Link>
           </Button>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? (

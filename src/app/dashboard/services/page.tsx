@@ -25,7 +25,6 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/common/empty-state";
 import { StatsCard } from "@/components/common/stats-card";
 import { mockServices, getVehicleById } from "@/data/mock-data";
-import { DashboardLayout } from "@/components/layout/DashboardLayout";
 
 const serviceTypes = [
   "All Types",
@@ -79,7 +78,7 @@ export default function ServicesPage() {
       if (vehicle !== "All Vehicles") params.set("vehicle", vehicle);
       if (sort !== "date") params.set("sort", sort);
       const qs = params.toString();
-      router.replace(`/services${qs ? `?${qs}` : ""}`);
+      router.replace(`/dashboard/services${qs ? `?${qs}` : ""}`);
     },
     [router, searchTerm, selectedType, selectedVehicle, sortBy]
   );
@@ -152,18 +151,27 @@ export default function ServicesPage() {
   }, []);
 
   return (
-    <DashboardLayout
-      title="Service History"
-      description="Track and manage all your vehicle maintenance records"
-      actions={
-        <Button asChild>
-          <Link href="/services/add">
-            <Plus className="mr-2 h-4 w-4" />
-            Log Service
-          </Link>
-        </Button>
-      }
-    >
+    <div className="flex-1 space-y-6 p-8 pt-6">
+      {/* Page Header */}
+      <div className="flex items-center justify-between space-y-2">
+        <div>
+          <h2 className="text-heading text-steel-900 dark:text-steel-100">
+            Service History
+          </h2>
+          <p className="text-steel-600 dark:text-steel-400">
+            Track and manage all your vehicle maintenance records
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button asChild>
+            <Link href="/dashboard/services/add">
+              <Plus className="mr-2 h-4 w-4" />
+              Log Service
+            </Link>
+          </Button>
+        </div>
+      </div>
+
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard
@@ -269,7 +277,7 @@ export default function ServicesPage() {
           }
           action={
             <Button asChild>
-              <Link href="/services/add">
+              <Link href="/dashboard/services/add">
                 <Plus className="mr-2 h-4 w-4" />
                 Log Your First Service
               </Link>
@@ -327,7 +335,7 @@ export default function ServicesPage() {
                             Actions
                           </p>
                           <Button variant="outline" size="sm" asChild>
-                            <Link href={`/services/${service.id}`}>
+                            <Link href={`/dashboard/services/${service.id}`}>
                               View Details
                             </Link>
                           </Button>
@@ -387,6 +395,6 @@ export default function ServicesPage() {
           )}
         </div>
       )}
-    </DashboardLayout>
+    </div>
   );
 }
