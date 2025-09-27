@@ -49,35 +49,35 @@ const navigation: NavItem[] = [
   },
   {
     title: "Vehicles",
-    href: "/vehicles",
+    href: "/dashboard/vehicles",
     icon: Car,
     children: [
       {
         title: "All Vehicles",
-        href: "/vehicles",
+        href: "/dashboard/vehicles",
         icon: Car,
       },
       {
         title: "Add Vehicle",
-        href: "/vehicles/new",
+        href: "/dashboard/vehicles/add",
         icon: Plus,
       },
     ],
   },
   {
     title: "Services",
-    href: "/services",
+    href: "/dashboard/services",
     icon: Wrench,
   },
   {
     title: "Reminders",
-    href: "/reminders",
+    href: "/dashboard/reminders",
     icon: Bell,
     badge: 3,
   },
   {
     title: "Analytics",
-    href: "/analytics",
+    href: "/dashboard/analytics",
     icon: TrendingUp,
   },
   {

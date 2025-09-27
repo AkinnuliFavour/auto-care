@@ -49,7 +49,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex items-center space-x-2">
           <Button asChild variant="automotive">
-            <Link href="/vehicles/add">
+            <Link href="/dashboard/vehicles/add">
               <Plus className="mr-2 h-4 w-4" />
               Add Vehicle
             </Link>
@@ -101,7 +101,7 @@ export default function DashboardPage() {
               Recent Services
             </CardTitle>
             <Button variant="steel" size="sm" asChild>
-              <Link href="/services">
+              <Link href="/dashboard/services">
                 View All
                 <ChevronRight className="ml-1 h-4 w-4" />
               </Link>
@@ -159,7 +159,7 @@ export default function DashboardPage() {
               Upcoming Reminders
             </CardTitle>
             <Button variant="steel" size="sm" asChild>
-              <Link href="/reminders">
+              <Link href="/dashboard/reminders">
                 View All
                 <ChevronRight className="ml-1 h-4 w-4" />
               </Link>
@@ -233,7 +233,7 @@ export default function DashboardPage() {
             Your Vehicles
           </h3>
           <Button variant="outline" asChild>
-            <Link href="/vehicles">
+            <Link href="/dashboard/vehicles">
               View All Vehicles
               <ChevronRight className="ml-1 h-4 w-4" />
             </Link>
@@ -261,7 +261,7 @@ export default function DashboardPage() {
               variant="steel"
               className="justify-start h-auto p-4"
             >
-              <Link href="/services/add">
+              <Link href="/dashboard/services/add">
                 <div className="flex flex-col items-start">
                   <Plus className="h-5 w-5 mb-2" />
                   <span className="font-medium">Log Service</span>
@@ -276,7 +276,7 @@ export default function DashboardPage() {
               variant="steel"
               className="justify-start h-auto p-4"
             >
-              <Link href="/reminders/add">
+              <Link href="/dashboard/reminders/add">
                 <div className="flex flex-col items-start">
                   <Calendar className="h-5 w-5 mb-2" />
                   <span className="font-medium">Set Reminder</span>
@@ -291,7 +291,7 @@ export default function DashboardPage() {
               variant="steel"
               className="justify-start h-auto p-4"
             >
-              <Link href="/vehicles/add">
+              <Link href="/dashboard/vehicles/add">
                 <div className="flex flex-col items-start">
                   <Car className="h-5 w-5 mb-2" />
                   <span className="font-medium">Add Vehicle</span>
@@ -306,7 +306,7 @@ export default function DashboardPage() {
               variant="steel"
               className="justify-start h-auto p-4"
             >
-              <Link href="/analytics">
+              <Link href="/dashboard/analytics">
                 <div className="flex flex-col items-start">
                   <TrendingUp className="h-5 w-5 mb-2" />
                   <span className="font-medium">View Analytics</span>
