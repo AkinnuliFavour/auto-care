@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Plus,
@@ -8,7 +9,8 @@ import {
   Filter,
   Calendar,
   Bell,
-  CheckCircle,
+  AlertTriangle,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,11 +25,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/common/empty-state";
 import { StatsCard } from "@/components/common/stats-card";
-import {
-  mockReminders,
-  getVehicleById,
-  getReminderPriority,
-} from "@/data/mock-data";
+import { mockReminders, getVehicleById } from "@/data/mock-data";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 
 const reminderTypes = [
   "All Types",
@@ -40,81 +39,132 @@ const reminderTypes = [
   "Air Filter",
   "Cabin Air Filter",
 ];
-const statusFilters = ["All", "Pending", "Due Soon", "Overdue", "Completed"];
+
+type Reminder = {
+  id: string;
+  type: string;
+  description: string;
+  dueDate: string;
+  dueMileage?: number;
+  status: "pending" | "overdue" | "completed";
+  priority: "high" | "medium" | "low";
+  vehicleId: string;
+  notes?: string;
+  title?: string;
+};
 
 export default function RemindersPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [selectedType, setSelectedType] = React.useState("All Types");
   const [selectedStatus, setSelectedStatus] = React.useState("All");
   const [selectedVehicle, setSelectedVehicle] = React.useState("All Vehicles");
   const [sortBy, setSortBy] = React.useState("priority");
 
+  // Initialize from URL params on mount
+  React.useEffect(() => {
+    const q = searchParams.get("q") ?? "";
+    const type = searchParams.get("type") ?? "All Types";
+    const status = searchParams.get("status") ?? "All";
+    const vehicle = searchParams.get("vehicle") ?? "All Vehicles";
+    const sort = searchParams.get("sort") ?? "priority";
+    setSearchTerm(q);
+    setSelectedType(type);
+    setSelectedStatus(status);
+    setSelectedVehicle(vehicle);
+    setSortBy(sort);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Helper to update URL without full reload
+  const updateURL = React.useCallback(
+    (
+      updates: Partial<{
+        q: string;
+        type: string;
+        status: string;
+        vehicle: string;
+        sort: string;
+      }>
+    ) => {
+      const params = new URLSearchParams(searchParams.toString());
+      Object.entries(updates).forEach(([key, value]) => {
+        if (
+          value === undefined ||
+          value === null ||
+          value === "" ||
+          (key === "type" && value === "All Types") ||
+          (key === "status" && value === "All") ||
+          (key === "vehicle" && value === "All Vehicles") ||
+          (key === "sort" && value === "priority")
+        ) {
+          params.delete(key);
+        } else {
+          params.set(key, String(value));
+        }
+      });
+      const qs = params.toString();
+      router.replace(`/reminders${qs ? `?${qs}` : ""}`);
+    },
+    [router, searchParams]
+  );
+
+  // Sync URL when state changes
+  React.useEffect(() => {
+    updateURL({
+      q: searchTerm,
+      type: selectedType,
+      status: selectedStatus,
+      vehicle: selectedVehicle,
+      sort: sortBy,
+    });
+  }, [
+    searchTerm,
+    selectedType,
+    selectedStatus,
+    selectedVehicle,
+    sortBy,
+    updateURL,
+  ]);
+
   // Filter and sort reminders
   const filteredAndSortedReminders = React.useMemo(() => {
-    const filtered = mockReminders.filter((reminder) => {
+    const filtered = (mockReminders as Reminder[]).filter((reminder) => {
       const vehicle = getVehicleById(reminder.vehicleId);
       const vehicleName = vehicle ? `${vehicle.make} ${vehicle.model}` : "";
-
       const matchesSearch =
-        reminder.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (reminder.title?.toLowerCase().includes(searchTerm.toLowerCase()) ??
+          false) ||
         reminder.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
         vehicleName.toLowerCase().includes(searchTerm.toLowerCase());
-
       const matchesType =
         selectedType === "All Types" || reminder.type === selectedType;
       const matchesStatus =
-        selectedStatus === "All" ||
-        reminder.status === selectedStatus.toLowerCase();
+        selectedStatus === "All" || reminder.status === selectedStatus;
       const matchesVehicle =
         selectedVehicle === "All Vehicles" ||
         reminder.vehicleId === selectedVehicle;
-
       return matchesSearch && matchesType && matchesStatus && matchesVehicle;
     });
-
-    // Sort reminders
     filtered.sort((a, b) => {
       switch (sortBy) {
-        case "priority":
+        case "priority": {
           const priorityOrder = { high: 3, medium: 2, low: 1 };
-          const aPriority =
-            priorityOrder[getReminderPriority(a) as keyof typeof priorityOrder];
-          const bPriority =
-            priorityOrder[getReminderPriority(b) as keyof typeof priorityOrder];
-          return bPriority - aPriority;
-        case "date":
+          return priorityOrder[b.priority] - priorityOrder[a.priority];
+        }
+        case "due":
           return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
-        case "type":
-          return a.type.localeCompare(b.type);
-        case "mileage":
-          if (!a.dueMileage && !b.dueMileage) return 0;
-          if (!a.dueMileage) return 1;
-          if (!b.dueMileage) return -1;
-          return a.dueMileage - b.dueMileage;
         default:
           return 0;
       }
     });
-
     return filtered;
   }, [searchTerm, selectedType, selectedStatus, selectedVehicle, sortBy]);
 
-  // Stats calculations
-  const totalReminders = mockReminders.length;
-  const overdueCount = mockReminders.filter(
-    (r) => r.status === "overdue"
-  ).length;
-  const dueSoonCount = mockReminders.filter(
-    (r) => r.status === "pending"
-  ).length;
-  const completedCount = mockReminders.filter(
-    (r) => r.status === "completed"
-  ).length;
-
-  // Get unique vehicles for filter
   const vehicles = React.useMemo(() => {
     const uniqueVehicleIds = [
-      ...new Set(mockReminders.map((r) => r.vehicleId)),
+      ...new Set((mockReminders as Reminder[]).map((r) => r.vehicleId)),
     ];
     return uniqueVehicleIds
       .map((id) => {
@@ -123,114 +173,75 @@ export default function RemindersPage() {
           ? { id, name: `${vehicle.make} ${vehicle.model}` }
           : null;
       })
-      .filter(Boolean);
+      .filter(Boolean) as { id: string; name: string }[];
   }, []);
 
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
-      case "overdue":
-        return "danger";
-      case "due soon":
-        return "warning";
-      case "completed":
-        return "success";
-      default:
-        return "secondary";
-    }
-  };
-
-  const getPriorityBadgeVariant = (priority: string) => {
-    switch (priority) {
-      case "high":
-        return "danger";
-      case "medium":
-        return "warning";
-      case "low":
-        return "secondary";
-      default:
-        return "outline";
-    }
-  };
-
-  const markCompleted = (reminderId: string) => {
-    // In a real app, this would update the backend
-    console.log("Marking reminder as completed:", reminderId);
-    // For demo, we would refresh the data
-  };
-
-  const toggleNotifications = (reminderId: string) => {
-    // In a real app, this would update notification preferences
-    console.log("Toggling notifications for reminder:", reminderId);
-  };
-
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-heading text-steel-900 dark:text-steel-100">
-            Maintenance Reminders
-          </h1>
-          <p className="text-body text-steel-600 dark:text-steel-400">
-            Stay on top of your vehicle maintenance schedule
-          </p>
-        </div>
+    <DashboardLayout
+      title="Reminders"
+      description="Stay on top of upcoming maintenance and important tasks"
+      actions={
         <Button asChild>
           <Link href="/reminders/add">
             <Plus className="mr-2 h-4 w-4" />
             Add Reminder
           </Link>
         </Button>
-      </div>
-
+      }
+    >
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Total Reminders"
-          value={totalReminders}
+          value={mockReminders.length}
+          icon={Bell}
+          description="All reminders tracked"
+        />
+        <StatsCard
+          title="Pending"
+          value={
+            mockReminders.filter((r: Reminder) => r.status === "pending").length
+          }
           icon={Calendar}
-          description="Active maintenance reminders"
+          description="Due soon or scheduled"
         />
         <StatsCard
           title="Overdue"
-          value={overdueCount}
-          icon={Bell}
-          description="Require immediate attention"
-          variant="destructive"
-        />
-        <StatsCard
-          title="Due Soon"
-          value={dueSoonCount}
-          icon={Bell}
-          description="Due within 30 days"
-          variant="warning"
+          value={
+            mockReminders.filter((r: Reminder) => r.status === "overdue").length
+          }
+          icon={AlertTriangle}
+          description="Past due date"
         />
         <StatsCard
           title="Completed"
-          value={completedCount}
-          icon={CheckCircle}
-          description="Recently completed"
-          variant="success"
+          value={
+            mockReminders.filter((r: Reminder) => r.status === "completed")
+              .length
+          }
+          icon={CheckCircle2}
+          description="Marked as done"
         />
       </div>
-
       {/* Filters */}
-      <Card>
+      <Card className="mt-4">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-steel-600 dark:text-steel-400" />
               <Input
-                placeholder="Search reminders..."
+                placeholder="Search reminders, vehicles, or descriptions..."
                 className="pl-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-
             <div className="flex gap-2">
-              <Select value={selectedType} onValueChange={setSelectedType}>
-                <SelectTrigger className="w-[160px]">
+              <Select
+                value={selectedType}
+                onValueChange={(v) => setSelectedType(v)}
+              >
+                <SelectTrigger className="w-[140px]">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue />
                 </SelectTrigger>
@@ -242,46 +253,43 @@ export default function RemindersPage() {
                   ))}
                 </SelectContent>
               </Select>
-
-              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="w-[130px]">
+              <Select
+                value={selectedStatus}
+                onValueChange={(v) => setSelectedStatus(v)}
+              >
+                <SelectTrigger className="w-[120px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {statusFilters.map((status) => (
-                    <SelectItem key={status} value={status}>
-                      {status}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="All">All Statuses</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="overdue">Overdue</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
                 </SelectContent>
               </Select>
-
               <Select
                 value={selectedVehicle}
-                onValueChange={setSelectedVehicle}
+                onValueChange={(v) => setSelectedVehicle(v)}
               >
                 <SelectTrigger className="w-[160px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="All Vehicles">All Vehicles</SelectItem>
-                  {vehicles.map((vehicle) => (
-                    <SelectItem key={vehicle!.id} value={vehicle!.id}>
-                      {vehicle!.name}
+                  {vehicles.map((v) => (
+                    <SelectItem key={v.id} value={v.id}>
+                      {v.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[130px]">
+              <Select value={sortBy} onValueChange={(v) => setSortBy(v)}>
+                <SelectTrigger className="w-[110px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="priority">Priority</SelectItem>
-                  <SelectItem value="date">Due Date</SelectItem>
-                  <SelectItem value="type">Type</SelectItem>
-                  <SelectItem value="mileage">Mileage</SelectItem>
+                  <SelectItem value="due">Due Date</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -307,7 +315,7 @@ export default function RemindersPage() {
             selectedStatus !== "All" ||
             selectedVehicle !== "All Vehicles"
               ? "Try adjusting your search or filter criteria."
-              : "Create your first maintenance reminder to stay on schedule."
+              : "Start tracking maintenance by adding your first reminder."
           }
           action={
             <Button asChild>
@@ -320,10 +328,8 @@ export default function RemindersPage() {
         />
       ) : (
         <div className="space-y-4">
-          {filteredAndSortedReminders.map((reminder) => {
+          {filteredAndSortedReminders.map((reminder: Reminder) => {
             const vehicle = getVehicleById(reminder.vehicleId);
-            const priority = getReminderPriority(reminder);
-
             return (
               <Card key={reminder.id} className="card-hover">
                 <CardContent className="p-6">
@@ -331,71 +337,62 @@ export default function RemindersPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-3">
                         <h3 className="font-semibold text-lg">
-                          {reminder.type}
+                          {reminder.title ?? reminder.type}
                         </h3>
-                        <Badge variant={getStatusBadgeVariant(reminder.status)}>
-                          {reminder.status.charAt(0).toUpperCase() +
-                            reminder.status.slice(1)}
-                        </Badge>
-                        <Badge variant={getPriorityBadgeVariant(priority)}>
-                          {priority.charAt(0).toUpperCase() + priority.slice(1)}{" "}
-                          Priority
-                        </Badge>
+                        <Badge variant="outline">{reminder.dueDate}</Badge>
                         {vehicle && (
-                          <Badge variant="outline">
+                          <Badge variant="secondary">
                             {vehicle.make} {vehicle.model}
                           </Badge>
                         )}
+                        <Badge
+                          variant={
+                            reminder.status === "overdue"
+                              ? "danger"
+                              : reminder.status === "completed"
+                                ? "success"
+                                : "secondary"
+                          }
+                        >
+                          {reminder.status.charAt(0).toUpperCase() +
+                            reminder.status.slice(1)}
+                        </Badge>
                       </div>
-
-                      <p className="text-muted-foreground mb-4">
-                        <span className="text-steel-600 dark:text-steel-400">
-                          {reminder.description}
-                        </span>
+                      <p className="text-steel-600 dark:text-steel-400 mb-3">
+                        {reminder.description}
                       </p>
-
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div>
                           <p className="text-steel-600 dark:text-steel-400">
-                            Due Date
+                            Priority
                           </p>
-                          <p className="font-medium">{reminder.dueDate}</p>
+                          <p className="font-medium">{reminder.priority}</p>
                         </div>
-                        {reminder.dueMileage && (
-                          <div>
-                            <p className="text-steel-600 dark:text-steel-400">
-                              Due Mileage
-                            </p>
-                            <p className="font-medium">
-                              {reminder.dueMileage.toLocaleString()}
-                            </p>
-                          </div>
-                        )}
+                        <div>
+                          <p className="text-steel-600 dark:text-steel-400">
+                            Type
+                          </p>
+                          <p className="font-medium">{reminder.type}</p>
+                        </div>
                         <div>
                           <p className="text-steel-600 dark:text-steel-400">
                             Actions
                           </p>
-                          <div className="flex gap-2 mt-1">
-                            {reminder.status !== "completed" && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => markCompleted(reminder.id)}
-                              >
-                                <CheckCircle className="h-3 w-3 mr-1" />
-                                Done
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => toggleNotifications(reminder.id)}
-                            >
-                              <Bell className="h-3 w-3" />
-                            </Button>
-                          </div>
+                          <Button variant="outline" size="sm" asChild>
+                            <Link href={`/reminders/${reminder.id}`}>
+                              View Details
+                            </Link>
+                          </Button>
                         </div>
                       </div>
+                      {reminder.notes && (
+                        <div className="mt-3 p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm font-medium mb-1">Notes:</p>
+                          <p className="text-sm text-steel-600 dark:text-steel-400">
+                            {reminder.notes}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -422,6 +419,14 @@ export default function RemindersPage() {
                 setSelectedType("All Types");
                 setSelectedStatus("All");
                 setSelectedVehicle("All Vehicles");
+                setSortBy("priority");
+                updateURL({
+                  q: "",
+                  type: "All Types",
+                  status: "All",
+                  vehicle: "All Vehicles",
+                  sort: "priority",
+                });
               }}
             >
               Clear filters
@@ -429,6 +434,6 @@ export default function RemindersPage() {
           )}
         </div>
       )}
-    </div>
+    </DashboardLayout>
   );
 }

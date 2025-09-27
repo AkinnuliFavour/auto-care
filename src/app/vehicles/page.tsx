@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Plus, Search, Filter, Grid, List, Car } from "lucide-react";
@@ -19,31 +20,75 @@ import { VehicleCard } from "@/components/common/vehicle-card";
 import { EmptyState } from "@/components/common/empty-state";
 import { mockVehicles, Vehicle } from "@/data/mock-data";
 import { cn } from "@/lib/utils";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 
 type ViewMode = "grid" | "list";
 type SortOption = "name" | "year" | "mileage" | "status";
 type FilterOption = "all" | "up-to-date" | "due-soon" | "overdue";
 
 export default function VehiclesPage() {
+  // ...existing code for state, filtering, sorting, VehicleListItem...
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [viewMode, setViewMode] = React.useState<ViewMode>("grid");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [sortBy, setSortBy] = React.useState<SortOption>("name");
   const [filterBy, setFilterBy] = React.useState<FilterOption>("all");
 
-  // Filter and sort vehicles
+  // Initialize from URL params
+  React.useEffect(() => {
+    const q = searchParams.get("q") ?? "";
+    const filter = (searchParams.get("filter") as FilterOption) ?? "all";
+    const sort = (searchParams.get("sort") as SortOption) ?? "name";
+    const view = (searchParams.get("view") as ViewMode) ?? "grid";
+    setSearchTerm(q);
+    if (["all", "up-to-date", "due-soon", "overdue"].includes(filter)) {
+      setFilterBy(filter);
+    }
+    if (["name", "year", "mileage", "status"].includes(sort)) {
+      setSortBy(sort);
+    }
+    setViewMode(view === "list" ? "list" : "grid");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const updateURL = React.useCallback(
+    (
+      state?: Partial<{
+        q: string;
+        filter: FilterOption;
+        sort: SortOption;
+        view: ViewMode;
+      }>
+    ) => {
+      const params = new URLSearchParams();
+      const q = state?.q ?? searchTerm;
+      const filter = state?.filter ?? filterBy;
+      const sort = state?.sort ?? sortBy;
+      const view = state?.view ?? viewMode;
+      if (q) params.set("q", q);
+      if (filter !== "all") params.set("filter", filter);
+      if (sort !== "name") params.set("sort", sort);
+      if (view === "list") params.set("view", view);
+      const qs = params.toString();
+      router.replace(`/vehicles${qs ? `?${qs}` : ""}`);
+    },
+    [router, searchTerm, filterBy, sortBy, viewMode]
+  );
+
+  React.useEffect(() => {
+    updateURL();
+  }, [searchTerm, filterBy, sortBy, viewMode, updateURL]);
+
   const filteredAndSortedVehicles = React.useMemo(() => {
     const filtered = mockVehicles.filter((vehicle) => {
       const matchesSearch =
         vehicle.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
         vehicle.model.toLowerCase().includes(searchTerm.toLowerCase()) ||
         `${vehicle.year}`.includes(searchTerm);
-
       const matchesFilter = filterBy === "all" || vehicle.status === filterBy;
-
       return matchesSearch && matchesFilter;
     });
-
-    // Sort vehicles
     filtered.sort((a, b) => {
       switch (sortBy) {
         case "name":
@@ -59,7 +104,6 @@ export default function VehiclesPage() {
           return 0;
       }
     });
-
     return filtered;
   }, [searchTerm, sortBy, filterBy]);
 
@@ -96,7 +140,7 @@ export default function VehiclesPage() {
                 {vehicle.year} {vehicle.make} {vehicle.model}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {vehicle.color} • {vehicle.mileage.toLocaleString()} miles
+                {vehicle.color}  {vehicle.mileage.toLocaleString()} miles
               </p>
               <div className="flex items-center gap-2 mt-1">
                 <Badge
@@ -123,7 +167,6 @@ export default function VehiclesPage() {
               </div>
             </div>
           </div>
-
           <div className="text-right space-y-2">
             <div className="text-sm text-muted-foreground">
               Last service: {vehicle.lastService || "Never"}
@@ -145,23 +188,18 @@ export default function VehiclesPage() {
   );
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-heading">Vehicles</h1>
-          <p className="text-body text-muted-foreground">
-            Manage your vehicle fleet and maintenance schedules
-          </p>
-        </div>
+    <DashboardLayout
+      title="Vehicles"
+      description="Manage your vehicle fleet and maintenance schedules"
+      actions={
         <Button asChild>
           <Link href="/vehicles/add">
             <Plus className="mr-2 h-4 w-4" />
             Add Vehicle
           </Link>
         </Button>
-      </div>
-
+      }
+    >
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -175,7 +213,6 @@ export default function VehiclesPage() {
             <div className="text-2xl font-bold">{mockVehicles.length}</div>
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Up to Date</CardTitle>
@@ -187,7 +224,6 @@ export default function VehiclesPage() {
             </div>
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Due Soon</CardTitle>
@@ -199,7 +235,6 @@ export default function VehiclesPage() {
             </div>
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Overdue</CardTitle>
@@ -212,72 +247,71 @@ export default function VehiclesPage() {
           </CardContent>
         </Card>
       </div>
-
       {/* Controls */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search vehicles..."
-            className="pl-10"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <Select
-            value={filterBy}
-            onValueChange={(value) => setFilterBy(value as FilterOption)}
-          >
-            <SelectTrigger className="w-[140px]">
-              <Filter className="h-4 w-4 mr-2" />
-              <SelectValue placeholder="Filter" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="up-to-date">Up to Date</SelectItem>
-              <SelectItem value="due-soon">Due Soon</SelectItem>
-              <SelectItem value="overdue">Overdue</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={sortBy}
-            onValueChange={(value) => setSortBy(value as SortOption)}
-          >
-            <SelectTrigger className="w-[130px]">
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="name">Name</SelectItem>
-              <SelectItem value="year">Year</SelectItem>
-              <SelectItem value="mileage">Mileage</SelectItem>
-              <SelectItem value="status">Status</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <div className="flex border rounded-md">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              className="rounded-r-none"
-              onClick={() => setViewMode("grid")}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              className="rounded-l-none"
-              onClick={() => setViewMode("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
+      <Card className="mt-4">
+        <CardContent className="p-6">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-steel-600 dark:text-steel-400" />
+              <Input
+                placeholder="Search vehicles..."
+                className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Select
+                value={filterBy}
+                onValueChange={(value) => setFilterBy(value as FilterOption)}
+              >
+                <SelectTrigger className="w-[140px]">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Filter" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="up-to-date">Up to Date</SelectItem>
+                  <SelectItem value="due-soon">Due Soon</SelectItem>
+                  <SelectItem value="overdue">Overdue</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select
+                value={sortBy}
+                onValueChange={(value) => setSortBy(value as SortOption)}
+              >
+                <SelectTrigger className="w-[130px]">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="year">Year</SelectItem>
+                  <SelectItem value="mileage">Mileage</SelectItem>
+                  <SelectItem value="status">Status</SelectItem>
+                </SelectContent>
+              </Select>
+              <div className="flex border rounded-md">
+                <Button
+                  variant={viewMode === "grid" ? "default" : "ghost"}
+                  size="sm"
+                  className="rounded-r-none"
+                  onClick={() => setViewMode("grid")}
+                >
+                  <Grid className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant={viewMode === "list" ? "default" : "ghost"}
+                  size="sm"
+                  className="rounded-l-none"
+                  onClick={() => setViewMode("list")}
+                >
+                  <List className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-
+        </CardContent>
+      </Card>
       {/* Vehicles Display */}
       {filteredAndSortedVehicles.length === 0 ? (
         <EmptyState
@@ -318,7 +352,6 @@ export default function VehiclesPage() {
           )}
         </div>
       )}
-
       {/* Results Summary */}
       {filteredAndSortedVehicles.length > 0 && (
         <div className="text-center text-sm text-muted-foreground">
@@ -331,6 +364,8 @@ export default function VehiclesPage() {
               onClick={() => {
                 setSearchTerm("");
                 setFilterBy("all");
+                setSortBy("name");
+                updateURL({ q: "", filter: "all", sort: "name" });
               }}
             >
               Clear filters
@@ -338,6 +373,6 @@ export default function VehiclesPage() {
           )}
         </div>
       )}
-    </div>
+    </DashboardLayout>
   );
 }

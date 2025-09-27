@@ -66,176 +66,138 @@ const PIE_COLORS = [
   COLORS.muted,
 ];
 
+type Timeframe = "3months" | "6months" | "12months" | "24months" | "all";
+
 export default function AnalyticsPage() {
-  const [timeframe, setTimeframe] = React.useState("12months");
-  const [selectedVehicle, setSelectedVehicle] = React.useState("all");
+  const [timeframe, setTimeframe] = React.useState<Timeframe>("12months");
+  const [selectedVehicle, setSelectedVehicle] = React.useState<string>("all");
 
-  // Filter data based on timeframe and vehicle
+  // Filter services by vehicle and timeframe
   const filteredServices = React.useMemo(() => {
-    let filtered = mockServices;
+    const byVehicle =
+      selectedVehicle === "all"
+        ? mockServices
+        : mockServices.filter((s) => s.vehicleId === selectedVehicle);
 
-    // Filter by vehicle
-    if (selectedVehicle !== "all") {
-      filtered = filtered.filter(
-        (service) => service.vehicleId === selectedVehicle
-      );
-    }
-
-    // Filter by timeframe
+    if (timeframe === "all") return byVehicle;
+    const months = parseInt(timeframe);
     const now = new Date();
-    const cutoffDate = new Date();
+    const cutoff = new Date(
+      now.getFullYear(),
+      now.getMonth() - months,
+      now.getDate()
+    );
+    return byVehicle.filter((s) => new Date(s.date) >= cutoff);
+  }, [selectedVehicle, timeframe]);
 
-    switch (timeframe) {
-      case "3months":
-        cutoffDate.setMonth(now.getMonth() - 3);
-        break;
-      case "6months":
-        cutoffDate.setMonth(now.getMonth() - 6);
-        break;
-      case "12months":
-        cutoffDate.setFullYear(now.getFullYear() - 1);
-        break;
-      case "24months":
-        cutoffDate.setFullYear(now.getFullYear() - 2);
-        break;
-      default:
-        return filtered;
-    }
-
-    return filtered.filter((service) => new Date(service.date) >= cutoffDate);
-  }, [timeframe, selectedVehicle]);
-
-  // Calculate key metrics
-  const totalSpent = filteredServices.reduce(
-    (sum, service) => sum + service.cost,
-    0
-  );
+  // Aggregate metrics
   const totalServices = filteredServices.length;
+  const totalSpent = filteredServices.reduce((sum, s) => sum + s.cost, 0);
   const avgCostPerService = totalServices > 0 ? totalSpent / totalServices : 0;
 
-  // Calculate monthly trend
-  const currentMonth = new Date().getMonth();
-  const thisMonthSpent = filteredServices
-    .filter((s) => new Date(s.date).getMonth() === currentMonth)
-    .reduce((sum, s) => sum + s.cost, 0);
-  const lastMonthSpent = filteredServices
-    .filter((s) => new Date(s.date).getMonth() === currentMonth - 1)
-    .reduce((sum, s) => sum + s.cost, 0);
-  const monthlyChange =
-    lastMonthSpent > 0
-      ? ((thisMonthSpent - lastMonthSpent) / lastMonthSpent) * 100
-      : 0;
-
-  // Monthly spending chart data
-  const monthlyData = React.useMemo(() => {
-    const months = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
-    const monthlySpending = new Array(12).fill(0);
-
-    filteredServices.forEach((service) => {
-      const month = new Date(service.date).getMonth();
-      monthlySpending[month] += service.cost;
-    });
-
-    return months.map((month, index) => ({
-      month,
-      amount: monthlySpending[index],
-      services: filteredServices.filter(
-        (s) => new Date(s.date).getMonth() === index
-      ).length,
-    }));
+  const thisMonthSpent = React.useMemo(() => {
+    const now = new Date();
+    return filteredServices
+      .filter((s) => {
+        const d = new Date(s.date);
+        return (
+          d.getMonth() === now.getMonth() &&
+          d.getFullYear() === now.getFullYear()
+        );
+      })
+      .reduce((sum, s) => sum + s.cost, 0);
   }, [filteredServices]);
+
+  const monthlyChange = React.useMemo(() => {
+    const now = new Date();
+    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+    const lastMonthSpent = filteredServices
+      .filter((s) => {
+        const d = new Date(s.date);
+        return d >= lastMonthStart && d <= lastMonthEnd;
+      })
+      .reduce((sum, s) => sum + s.cost, 0);
+    if (lastMonthSpent === 0) return 0;
+    return ((thisMonthSpent - lastMonthSpent) / lastMonthSpent) * 100;
+  }, [filteredServices, thisMonthSpent]);
+
+  // Chart data: Monthly spending
+  const monthlyData = React.useMemo(() => {
+    const now = new Date();
+    const months = timeframe === "all" ? 12 : parseInt(timeframe);
+    const points: { month: string; amount: number }[] = [];
+    for (let i = months - 1; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const label = date.toLocaleString(undefined, { month: "short" });
+      const sum = filteredServices
+        .filter((s) => {
+          const d = new Date(s.date);
+          return (
+            d.getFullYear() === date.getFullYear() &&
+            d.getMonth() === date.getMonth()
+          );
+        })
+        .reduce((acc, s) => acc + s.cost, 0);
+      points.push({ month: label, amount: sum });
+    }
+    return points;
+  }, [filteredServices, timeframe]);
 
   // Service type breakdown
   const serviceTypeData = React.useMemo(() => {
-    const typeMap = new Map();
-
-    filteredServices.forEach((service) => {
-      const current = typeMap.get(service.type) || { count: 0, cost: 0 };
-      typeMap.set(service.type, {
-        count: current.count + 1,
-        cost: current.cost + service.cost,
-      });
+    const map = new Map<string, { cost: number; count: number }>();
+    filteredServices.forEach((s) => {
+      const entry = map.get(s.type) || { cost: 0, count: 0 };
+      entry.cost += s.cost;
+      entry.count += 1;
+      map.set(s.type, entry);
     });
-
-    return Array.from(typeMap.entries())
-      .map(([type, data]) => ({
-        name: type,
-        count: data.count,
-        cost: data.cost,
-        avgCost: data.cost / data.count,
-      }))
+    return Array.from(map.entries())
+      .map(([name, v]) => ({ name, cost: v.cost, count: v.count }))
       .sort((a, b) => b.cost - a.cost);
   }, [filteredServices]);
 
   // Vehicle comparison data
   const vehicleData = React.useMemo(() => {
-    const vehicleMap = new Map();
-
-    filteredServices.forEach((service) => {
-      const current = vehicleMap.get(service.vehicleId) || {
-        count: 0,
-        cost: 0,
-      };
-      vehicleMap.set(service.vehicleId, {
-        count: current.count + 1,
-        cost: current.cost + service.cost,
-      });
+    const map = new Map<string, number>();
+    filteredServices.forEach((s) => {
+      map.set(s.vehicleId, (map.get(s.vehicleId) || 0) + s.cost);
     });
-
-    return Array.from(vehicleMap.entries())
-      .map(([vehicleId, data]) => {
-        const vehicle = getVehicleById(vehicleId);
-        return {
-          name: vehicle
-            ? `${vehicle.make} ${vehicle.model}`
-            : "Unknown Vehicle",
-          year: vehicle?.year || 0,
-          count: data.count,
-          cost: data.cost,
-          avgCost: data.cost / data.count,
-        };
+    return Array.from(map.entries())
+      .map(([vehicleId, cost]) => {
+        const v = getVehicleById(vehicleId);
+        const name = v ? `${v.year} ${v.make} ${v.model}` : vehicleId;
+        return { name, cost };
       })
       .sort((a, b) => b.cost - a.cost);
   }, [filteredServices]);
 
-  // Cost trend over time
+  // Cost trend (cumulative)
   const costTrendData = React.useMemo(() => {
     const sorted = [...filteredServices].sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
-    let runningTotal = 0;
-
-    return sorted.map((service) => {
-      runningTotal += service.cost;
+    let cumulative = 0;
+    return sorted.map((s) => {
+      cumulative += s.cost;
       return {
-        date: service.date,
-        cost: service.cost,
-        cumulative: runningTotal,
-        type: service.type,
+        date: new Date(s.date).toLocaleDateString(),
+        cost: s.cost,
+        cumulative,
       };
     });
   }, [filteredServices]);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="flex-1 space-y-6 p-8 pt-6">
+      {/* Page Header */}
+      <div className="flex items-center justify-between space-y-2">
         <div>
-          <h1 className="text-heading">Analytics</h1>
-          <p className="text-body text-steel-600 dark:text-steel-400">
+          <h2 className="text-heading text-steel-900 dark:text-steel-100">
+            Analytics
+          </h2>
+          <p className="text-steel-600 dark:text-steel-400">
             Insights into your vehicle maintenance spending and patterns
           </p>
         </div>
@@ -253,7 +215,10 @@ export default function AnalyticsPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={timeframe} onValueChange={setTimeframe}>
+          <Select
+            value={timeframe}
+            onValueChange={(v) => setTimeframe(v as Timeframe)}
+          >
             <SelectTrigger className="w-[150px]">
               <SelectValue />
             </SelectTrigger>
@@ -300,7 +265,7 @@ export default function AnalyticsPage() {
           title="Services"
           value={totalServices}
           icon={Wrench}
-          description={`${timeframe === "12months" ? "This year" : timeframe.replace("months", " months")}`}
+          description={`${timeframe === "12months" ? "This year" : timeframe === "all" ? "All time" : timeframe.replace("months", " months")}`}
         />
       </div>
 
@@ -366,7 +331,7 @@ export default function AnalyticsPage() {
             <ResponsiveContainer width="100%" height={250}>
               <RechartsPieChart>
                 <Pie
-                  data={serviceTypeData.slice(0, 6)} // Top 6 service types
+                  data={serviceTypeData.slice(0, 6)}
                   cx="50%"
                   cy="50%"
                   outerRadius={80}
@@ -393,7 +358,6 @@ export default function AnalyticsPage() {
                 />
               </RechartsPieChart>
             </ResponsiveContainer>
-
             {/* Service type list */}
             <div className="mt-4 space-y-2">
               {serviceTypeData.slice(0, 5).map((service, index) => (
@@ -526,7 +490,7 @@ export default function AnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">💡 Key Insights</CardTitle>
+            <CardTitle className="text-lg"> Key Insights</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {serviceTypeData.length > 0 && (
@@ -550,18 +514,17 @@ export default function AnalyticsPage() {
             <div className="p-3 bg-muted/50 rounded-lg">
               <p className="text-sm">
                 Your average service cost is{" "}
-                <strong>${avgCostPerService.toFixed(2)}</strong>,
+                <strong>${avgCostPerService.toFixed(2)}</strong>,{" "}
                 {avgCostPerService > 200
-                  ? " which is above typical maintenance costs"
-                  : " which is within normal range"}
+                  ? "which is above typical maintenance costs"
+                  : "which is within normal range"}
               </p>
             </div>
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">📊 Quick Stats</CardTitle>
+            <CardTitle className="text-lg"> Quick Stats</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="flex justify-between">
@@ -577,7 +540,8 @@ export default function AnalyticsPage() {
                 Highest Single Cost
               </span>
               <Badge variant="outline">
-                ${Math.max(...filteredServices.map((s) => s.cost)).toFixed(2)}
+                $
+                {Math.max(0, ...filteredServices.map((s) => s.cost)).toFixed(2)}
               </Badge>
             </div>
             <div className="flex justify-between">
@@ -597,9 +561,9 @@ export default function AnalyticsPage() {
                 Avg Days Between
               </span>
               <Badge variant="outline">
-                {totalServices > 1
+                {totalServices > 1 && timeframe !== "all"
                   ? Math.round(
-                      365 / (totalServices / (parseInt(timeframe) / 12 || 1))
+                      365 / (totalServices / (parseInt(timeframe) / 12))
                     )
                   : "N/A"}{" "}
                 days
@@ -607,10 +571,9 @@ export default function AnalyticsPage() {
             </div>
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">🎯 Recommendations</CardTitle>
+            <CardTitle className="text-lg"> Recommendations</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="p-3 bg-success/10 border border-success/20 rounded-lg">

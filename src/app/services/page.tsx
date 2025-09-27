@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Plus,
@@ -12,13 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -30,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/common/empty-state";
 import { StatsCard } from "@/components/common/stats-card";
 import { mockServices, getVehicleById } from "@/data/mock-data";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 
 const serviceTypes = [
   "All Types",
@@ -44,33 +40,70 @@ const serviceTypes = [
 ];
 
 export default function ServicesPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [selectedType, setSelectedType] = React.useState("All Types");
   const [selectedVehicle, setSelectedVehicle] = React.useState("All Vehicles");
   const [sortBy, setSortBy] = React.useState("date");
 
-  // Filter and sort services
+  // Initialize from URL params
+  React.useEffect(() => {
+    const q = searchParams.get("q") ?? "";
+    const type = searchParams.get("type") ?? "All Types";
+    const vehicle = searchParams.get("vehicle") ?? "All Vehicles";
+    const sort = searchParams.get("sort") ?? "date";
+    setSearchTerm(q);
+    setSelectedType(type);
+    setSelectedVehicle(vehicle);
+    setSortBy(sort);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const updateURL = React.useCallback(
+    (
+      state?: Partial<{
+        q: string;
+        type: string;
+        vehicle: string;
+        sort: string;
+      }>
+    ) => {
+      const params = new URLSearchParams();
+      const q = state?.q ?? searchTerm;
+      const type = state?.type ?? selectedType;
+      const vehicle = state?.vehicle ?? selectedVehicle;
+      const sort = state?.sort ?? sortBy;
+      if (q) params.set("q", q);
+      if (type !== "All Types") params.set("type", type);
+      if (vehicle !== "All Vehicles") params.set("vehicle", vehicle);
+      if (sort !== "date") params.set("sort", sort);
+      const qs = params.toString();
+      router.replace(`/services${qs ? `?${qs}` : ""}`);
+    },
+    [router, searchTerm, selectedType, selectedVehicle, sortBy]
+  );
+
+  React.useEffect(() => {
+    updateURL();
+  }, [searchTerm, selectedType, selectedVehicle, sortBy, updateURL]);
+
   const filteredServices = React.useMemo(() => {
     const filtered = mockServices.filter((service) => {
       const vehicle = getVehicleById(service.vehicleId);
       const vehicleName = vehicle ? `${vehicle.make} ${vehicle.model}` : "";
-
       const matchesSearch =
         service.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
         service.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
         service.provider.toLowerCase().includes(searchTerm.toLowerCase()) ||
         vehicleName.toLowerCase().includes(searchTerm.toLowerCase());
-
       const matchesType =
         selectedType === "All Types" || service.type === selectedType;
       const matchesVehicle =
         selectedVehicle === "All Vehicles" ||
         service.vehicleId === selectedVehicle;
-
       return matchesSearch && matchesType && matchesVehicle;
     });
-
-    // Sort services
     filtered.sort((a, b) => {
       switch (sortBy) {
         case "date":
@@ -85,7 +118,6 @@ export default function ServicesPage() {
           return 0;
       }
     });
-
     return filtered;
   }, [searchTerm, selectedType, selectedVehicle, sortBy]);
 
@@ -107,7 +139,6 @@ export default function ServicesPage() {
 
   const avgCost = totalServices > 0 ? totalSpent / totalServices : 0;
 
-  // Get unique vehicles for filter
   const vehicles = React.useMemo(() => {
     const uniqueVehicleIds = [...new Set(mockServices.map((s) => s.vehicleId))];
     return uniqueVehicleIds
@@ -121,23 +152,18 @@ export default function ServicesPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-heading">Service History</h1>
-          <p className="text-body text-steel-600 dark:text-steel-400">
-            Track and manage all your vehicle maintenance records
-          </p>
-        </div>
+    <DashboardLayout
+      title="Service History"
+      description="Track and manage all your vehicle maintenance records"
+      actions={
         <Button asChild>
           <Link href="/services/add">
             <Plus className="mr-2 h-4 w-4" />
             Log Service
           </Link>
         </Button>
-      </div>
-
+      }
+    >
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard
@@ -165,9 +191,8 @@ export default function ServicesPage() {
           description="Per service average"
         />
       </div>
-
       {/* Filters */}
-      <Card>
+      <Card className="mt-4">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
@@ -179,7 +204,6 @@ export default function ServicesPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-
             <div className="flex gap-2">
               <Select value={selectedType} onValueChange={setSelectedType}>
                 <SelectTrigger className="w-[160px]">
@@ -194,7 +218,6 @@ export default function ServicesPage() {
                   ))}
                 </SelectContent>
               </Select>
-
               <Select
                 value={selectedVehicle}
                 onValueChange={setSelectedVehicle}
@@ -211,7 +234,6 @@ export default function ServicesPage() {
                   ))}
                 </SelectContent>
               </Select>
-
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-[130px]">
                   <SelectValue />
@@ -227,7 +249,6 @@ export default function ServicesPage() {
           </div>
         </CardContent>
       </Card>
-
       {/* Services List */}
       {filteredServices.length === 0 ? (
         <EmptyState
@@ -275,11 +296,9 @@ export default function ServicesPage() {
                           </Badge>
                         )}
                       </div>
-
                       <p className="text-steel-600 dark:text-steel-400 mb-3">
                         {service.description}
                       </p>
-
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div>
                           <p className="text-steel-600 dark:text-steel-400">
@@ -314,7 +333,6 @@ export default function ServicesPage() {
                           </Button>
                         </div>
                       </div>
-
                       {service.parts && service.parts.length > 0 && (
                         <div className="mt-4 p-3 bg-muted/50 rounded-md">
                           <p className="text-sm font-medium mb-1">
@@ -325,7 +343,6 @@ export default function ServicesPage() {
                           </p>
                         </div>
                       )}
-
                       {service.notes && (
                         <div className="mt-3 p-3 bg-muted/30 rounded-md">
                           <p className="text-sm font-medium mb-1">Notes:</p>
@@ -342,7 +359,6 @@ export default function ServicesPage() {
           })}
         </div>
       )}
-
       {/* Results Summary */}
       {filteredServices.length > 0 && (
         <div className="text-center text-sm text-steel-600 dark:text-steel-400">
@@ -357,6 +373,13 @@ export default function ServicesPage() {
                 setSearchTerm("");
                 setSelectedType("All Types");
                 setSelectedVehicle("All Vehicles");
+                setSortBy("date");
+                updateURL({
+                  q: "",
+                  type: "All Types",
+                  vehicle: "All Vehicles",
+                  sort: "date",
+                });
               }}
             >
               Clear filters
@@ -364,6 +387,6 @@ export default function ServicesPage() {
           )}
         </div>
       )}
-    </div>
+    </DashboardLayout>
   );
 }
